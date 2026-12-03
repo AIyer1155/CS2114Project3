@@ -45,6 +45,24 @@ public class GameController {
         }
     }
 
+    /** Parses a punch probability given as a decimal from 0 to 1 (e.g. "0.8"). */
+    public static double parseOdds(String arg) {
+        String msg = "Odds must be a decimal from 0 to 1 (e.g. 0.8).";
+        if (arg == null || arg.length() >= GameView.MAX_LINE_READ) {
+            throw new IllegalArgumentException(msg);
+        }
+        double value;
+        try {
+            value = Double.parseDouble(arg.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(msg);
+        }
+        if (Double.isNaN(value) || Double.isInfinite(value) || value < 0.0 || value > 1.0) {
+            throw new IllegalArgumentException(msg);
+        }
+        return value;
+    }
+
     public void run() {
         view.showWelcome(model.snapshot());
 

@@ -165,4 +165,34 @@ public class GameControllerTest {
         // After fast pass, punch may or may not succeed depending on positioning
         assertTrue("Should have PUNCH result", view.getResults().size() >= 2);
     }
+
+    // ---- parseOdds (custom odds stretch goal) ----
+
+    @Test
+    public void parseOddsAcceptsDecimalsFromZeroToOne() {
+        assertEquals(0.0, GameController.parseOdds("0"), 1e-9);
+        assertEquals(0.8, GameController.parseOdds("0.8"), 1e-9);
+        assertEquals(0.25, GameController.parseOdds("  0.25 "), 1e-9);
+        assertEquals(1.0, GameController.parseOdds("1"), 1e-9);
+    }
+
+    @Test
+    public void parseOddsRejectsBadInput() {
+        for (String bad : new String[] {null, "", "  ", "abc", "1.5", "-0.1", "NaN", "Infinity", "-Infinity", "80%", "0,5"}) {
+            try {
+                GameController.parseOdds(bad);
+                fail("should reject: " + bad);
+            } catch (IllegalArgumentException expected) {
+                assertEquals("Odds must be a decimal from 0 to 1 (e.g. 0.8).", expected.getMessage());
+            }
+        }
+    }
+
+    @Test
+    public void customOddsFlowThroughControllerToView() {
+        RideLine model = new RideLine(5, "You", new FixedDice(true), 0.9, 0.3);
+        ScriptedView view = new ScriptedView("punch", "wait", "wait", "wait", "wait", "wait");
+        new GameController(model, view).run();
+        assertEquals(0.9, view.getResults().get(0).getOddsUsed(), 1e-9);
+    }
 }
