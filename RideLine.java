@@ -6,6 +6,10 @@ public class RideLine {
     public static final int MAX_LINE = 100;
     public static final double DEFAULT_BACK_ODDS = 0.70;
     public static final double DEFAULT_FRONT_ODDS = 0.10;
+    /** Every FAST_SHARE_EVERY-th other guest in the standard lane joins the fast lane when the pass is used. */
+    public static final int FAST_SHARE_EVERY = 3;
+    /** The fast lane boards on every FAST_BOARD_EVERY-th boarding; the standard lane boards on the rest. */
+    public static final int FAST_BOARD_EVERY = 2;
 
     private final LinkedQueue<Guest> standardLane;
     private final LinkedQueue<Guest> fastLane;
@@ -147,21 +151,26 @@ public class RideLine {
             oddsUsed = 0.0;
             fastPassUsed = true;
 
-            // Move player from standard to fast lane
+            // Every FAST_SHARE_EVERY-th other guest joins the fast lane, then the player
+            // joins at its back. Order within each lane is preserved.
             int n = standardLane.size();
             Guest playerGuest = null;
+            int others = 0;
             for (int i = 1; i <= n; i++) {
                 Guest g = standardLane.dequeue();
                 if (g.isPlayer()) {
                     playerGuest = g;
                 } else {
-                    standardLane.enqueue(g);
+                    others++;
+                    if (others % FAST_SHARE_EVERY == 0) {
+                        fastLane.enqueue(g);
+                    } else {
+                        standardLane.enqueue(g);
+                    }
                 }
             }
-            if (playerGuest != null) {
-                fastLane.enqueue(playerGuest);
-                playerInFastLane = true;
-            }
+            fastLane.enqueue(playerGuest);
+            playerInFastLane = true;
         } else {
             oddsUsed = punchOdds();
             boolean success = dice.succeeds(oddsUsed);
@@ -203,10 +212,10 @@ public class RideLine {
             }
         }
 
-        // Board next guest from standard lane (every third turn, board from fast lane instead)
+        // Board the next guest: every FAST_BOARD_EVERY-th boarding comes from the fast lane
         Guest boarded = null;
         boardingCycle++;
-        if (boardingCycle % 3 == 0 && !fastLane.isEmpty()) {
+        if (boardingCycle % FAST_BOARD_EVERY == 0 && !fastLane.isEmpty()) {
             boarded = fastLane.dequeue();
         } else if (!standardLane.isEmpty()) {
             boarded = standardLane.dequeue();

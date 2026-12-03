@@ -14,9 +14,9 @@ Compile everything:
 
 Run the model tests (no view involved; `FixedDice` replaces randomness):
 
-    java -cp .:junit-4.13.2.jar:hamcrest-core-1.3.jar org.junit.runner.JUnitCore GuestTest LinkedQueueTest RandomDiceTest RideLineTest ValueTypesTest GameControllerTest ConsoleViewTest
+    java -cp .:junit-4.13.2.jar:hamcrest-core-1.3.jar org.junit.runner.JUnitCore GuestTest LinkedQueueTest RandomDiceTest RideLineTest RideLineTest_fastpass FastPassBalanceTest ValueTypesTest GameControllerTest ConsoleViewTest
 
-Expected: `OK (80+ tests)`. The model alone is covered by `GuestTest`, `LinkedQueueTest`, `RandomDiceTest`, `RideLineTest`, `ValueTypesTest`.
+Expected: `OK (101 tests)`. The model alone is covered by `GuestTest`, `LinkedQueueTest`, `RandomDiceTest`, `RideLineTest`, `RideLineTest_fastpass`, `FastPassBalanceTest`, `ValueTypesTest`.
 
 Play the console game (thin view, driven by the controller):
 
@@ -50,13 +50,14 @@ No. The model (RideLine) maintains the queues and routing. The view (ConsoleView
 
 ### What changed from the D3 plan
 
-- **Boarding rule**: Instead of "first from standard, every third from fast," we use a simple cycling counter. This is cleaner than tracking indices.
-- **Fast lane population**: Initially populated with ~30% of guests (rounded) to create a meaningful shortcut without trivializing the standard lane.
+- **Boarding rule**: a cycling counter. The fast lane boards on every `FAST_BOARD_EVERY`-th (2nd) boarding; the standard lane boards on the rest.
+- **Fast lane population**: the fast lane starts empty. When the pass is used, every `FAST_SHARE_EVERY`-th (3rd) other guest moves into it and the player joins at its back.
+- **Balance bug found and fixed in the final build**: the first version put only the player in the fast lane and boarded it every 3rd turn, so using the pass on turn 1 always boarded on turn 3 whatever the line size (simulator: 80% faster). The rule above replaced it; the pass is now about 33% faster than waiting. `FastPassBalanceTest` pins the exact lane contents and boarding order, and fails on the old rule (8 of 9 tests).
 - **Outcome enum**: Added both `FAST_PASSED` (for successful use) and `FAST_PASS_ALREADY_USED` (for future validation, not currently used in game logic).
 
 ### What doesn't work yet
 
-- The simulator runs successfully, but balance metrics show that the fast pass is marginally beneficial (10–15% reduction in average turns). This is intentional: the fast pass should be a tactical choice, not a game-breaker. 
+- Fast-pass balance: with the current rule, using the pass on turn 1 is always the best time to use it (about 10 turns in a 15-guest line, against 15 for always waiting), so "when to use it" is not a real decision yet. Making it one (a cost, or a benefit that shrinks with position) is open.
 - No graphical visualization of the two lanes (dropped as a stretch goal).
 - The prompt does not reprint after a bad command (a known D3 issue, not addressed in D4).
 
@@ -81,7 +82,7 @@ No. The model (RideLine) maintains the queues and routing. The view (ConsoleView
 2. **Standard strategy** — WAIT a few turns, then PUNCH from the back (success), show position change.
 3. **Fast-pass shortcut** — Use FASTPASS, move to fast lane, show the two queues.
 4. **Endgame** — WAIT to the front and board, win the game, show summary stats.
-5. **Strategy comparison** — Show simulator output: "Always wait: 15 turns. Punch + fast pass: 12.9 turns."
+5. **Strategy comparison** — Show simulator output: "Always wait: 15.0 turns. Punch at place 8 or worse: 12.9. Fast pass first: 10.0."
 
 ### Who does what
 
@@ -120,6 +121,8 @@ No. The model (RideLine) maintains the queues and routing. The view (ConsoleView
 | `ValueTypesTest.java` | Advay | Wrote (from D3); GenAI revised |
 | `GameControllerTest.java` | Advay | Updated to test fast-pass parsing and validation |
 | `ConsoleViewTest.java` | Advay | Wrote (from D3); GenAI revised |
+| `RideLineTest_fastpass.java` | [name] | [how] |
+| `FastPassBalanceTest.java` | [name], GenAI | Drafted by Claude in the final build; [reviewed by name] |
 | `StrategySimulator.java` | Advay | Wrote for balance analysis |
 | `README.md` | Jack (D3), Advay (D4) | Updated reflection and next steps; GenAI drafted |
 
@@ -132,5 +135,7 @@ GenAI (Claude) assisted throughout Deliverable 4:
 - Reviewed comprehensive test cases for fast-pass behavior, edge cases, and integration.
 - Created the `StrategySimulator` for balance analysis.
 
+
+Final build: Claude reviewed the submitted code, found that the fast pass let a player board on turn 3 in any line size, changed the fast-pass branch and the boarding rule in `RideLine.takeTurn`, and wrote `FastPassBalanceTest`. [Describe what you asked and what you kept or changed.] The existing fast-pass tests (`RideLineTest_fastpass` and the fast-pass section of `RideLineTest`) passed before and after because several of their assertions are conditional or loose; they did not catch the bug.
 
 All code was reviewed and tested by the team before submission. The team wrote the core game logic (D1–D3); GenAI accelerated the feature implementation and testing for D4.
