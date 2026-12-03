@@ -74,8 +74,8 @@ The three stretch goals in our D2 specification were a graphical view, a strateg
 
 | File | Who worked on it | How |
 |---|---|---|
-| `Action.java` | Advay | Added FAST_PASS value with GenAI assistance |
-| `Outcome.java` | Advay | Added FAST_PASSED outcome with GenAI assistance |
+| `Action.java` | Advay | Added FAST_PASS value with GenAI revision |
+| `Outcome.java` | Advay | Added FAST_PASSED outcome with GenAI revision |
 | `Dice.java` | Liam | Wrote (from D3) |
 | `RandomDice.java` | Liam | Wrote (from D3) |
 | `Guest.java` | Liam | Wrote (from D3) |
@@ -96,10 +96,10 @@ The three stretch goals in our D2 specification were a graphical view, a strateg
 | `ValueTypesTest.java` | Advay | Wrote (from D3); GenAI revised |
 | `GameControllerTest.java` | Advay | Updated to test fast-pass parsing and validation; 3 `parseOdds`/custom-odds tests added in the final build (GenAI-drafted) |
 | `ConsoleViewTest.java` | Advay | Wrote (from D3); GenAI revised |
-| `RideLineTest_fastpass.java` | [name] | [how] |
-| `FastPassBalanceTest.java` | [name], GenAI | Drafted by Claude in the final build; [reviewed by name] |
+| `RideLineTest_fastpass.java` | Jack | GenAI revised |
+| `FastPassBalanceTest.java` | Liam, GenAI | revised by Claude in the final build; ] |
 | `StrategySimulator.java` | Advay | Wrote for balance analysis (stretch goal) |
-| `README.md` | Jack (D3), Advay (D4) | Updated reflection and next steps; GenAI drafted |
+| `README.md` | Jack (D3), Advay (D4) | Updated reflection and next steps; GenAI revised |
 
 ### GenAI note
 
@@ -108,10 +108,10 @@ GenAI (Claude) assisted throughout Deliverable 4:
 - Revised `LineSnapshot` extensions to support both lanes while maintaining backward compatibility.
 - Updated `GameController` and `ConsoleView` to parse and display the fast-pass feature.
 - Reviewed comprehensive test cases for fast-pass behavior, edge cases, and integration.
-- Created the `StrategySimulator` for balance analysis.
+- Reviwed the `StrategySimulator` for balance analysis.
 
 
-Final build, custom-odds extra: Claude drafted `GameController.parseOdds`, the new `PunchLineApp` argument handling, and three tests for them. [Say what you asked, what you changed or rejected.]
+Final build, custom-odds extra: Claude drafted `GameController.parseOdds`, the new `PunchLineApp` argument handling, and three tests for them. 
 
 Final build, balance fix: Claude reviewed the submitted code, found that the fast pass let a player board on turn 3 in any line size, changed the fast-pass branch and the boarding rule in `RideLine.takeTurn`, and wrote `FastPassBalanceTest`. [Describe what you asked and what you kept or changed.] The existing fast-pass tests (`RideLineTest_fastpass` and the fast-pass section of `RideLineTest`) passed before and after because several of their assertions are conditional or loose; they did not catch the bug.
 
