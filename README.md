@@ -49,7 +49,7 @@ All predictions in Deliverable 3 came true. `LinkedQueue` and `Dice` did not cha
 
 No. The model (RideLine) maintains the queues and routing. The view (ConsoleView) displays both lanes and the available action set. The controller (GameController) parses "fastpass" and validates availability. No layer had to learn unexpected details about the other.
 
-### What changed from the D3 plan
+### What changed from the D4 plan
 
 - **Boarding rule**: a cycling counter. The fast lane boards on every `FAST_BOARD_EVERY`-th (2nd) boarding; the standard lane boards on the rest.
 - **Fast lane population**: the fast lane starts empty. When the pass is used, every `FAST_SHARE_EVERY`-th (3rd) other guest moves into it and the player joins at its back.
@@ -85,8 +85,8 @@ The three stretch goals in our D2 specification were a graphical view, a strateg
 | `LineSnapshot.java` | Advay, Jack | Extended with fast-lane fields; backward-compatible constructor |
 | `GameView.java` | Nikita | Wrote (from D3); GenAI reviewed |
 | `ConsoleView.java` | Nikita, Advay, Liam | Updated to show both lanes and fast-pass option |
-| `GameController.java` | Liam, Advay | Updated parseAction and validation for fast-pass; `parseOdds` added for custom odds (GenAI-drafted, [name] reviewed) |
-| `PunchLineApp.java` | Jack | Wrote (from D3); custom-odds arguments added in the final build (GenAI-drafted, [name] reviewed) |
+| `GameController.java` | Liam, Advay | Updated parseAction and validation for fast-pass; `parseOdds` added for custom odds (GenAI-drafted, Advay reviewed) |
+| `PunchLineApp.java` | Jack | Wrote (from D3); custom-odds arguments added in the final build (GenAI-drafted, Jack reviewed) |
 | `FixedDice.java` (test helper) | Liam | Wrote (from D3); GenAI revised |
 | `ScriptedView.java` (test helper) | Liam | Wrote (from D3); GenAI revised |
 | `GuestTest.java` | Jack | Wrote (from D3); GenAI revised |
